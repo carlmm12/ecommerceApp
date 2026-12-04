@@ -1,0 +1,25 @@
+# Java y Maven
+target/
+*.class
+
+# Angular y Node.js
+node_modules/
+dist/
+.angular/
+coverage/
+
+# Entornos de desarrollo
+.idea/
+.vscode/
+*.iml
+
+# Configuracion local y credenciales
+.env
+.env.*
+!.env.example
+application-local.yml
+application-local.properties
+
+# Archivos temporales
+*.log
+.DS_Store
