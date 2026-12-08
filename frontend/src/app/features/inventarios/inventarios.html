@@ -1,0 +1,127 @@
+<h2 class="fw-bold">Inventarios</h2>
+
+<p class="text-muted">Administracion de existencias</p>
+
+@if (error()) {
+    <div class="alert alert-danger">{{ error() }}</div>
+}
+
+@if (mensaje()) {
+    <div class="alert alert-success">{{ mensaje() }}</div>
+}
+
+@if (seleccionado) {
+
+    <div class="card border-0 shadow-sm mb-4">
+
+        <div class="card-body">
+
+            <h5>{{ seleccionado.nombreProducto }}</h5>
+
+            <form #form="ngForm" (ngSubmit)="guardar()">
+
+                <label class="form-label">Cantidad disponible</label>
+
+                <input type="number"
+                       class="form-control"
+                       name="cantidad"
+                       [(ngModel)]="cantidad"
+                       min="0"
+                       step="1"
+                       required>
+
+                <div class="mt-3 d-flex gap-2">
+
+                    <button type="submit"
+                            class="btn btn-success"
+                            [disabled]="form.invalid || guardando() || cantidad % 1 !== 0">
+                        Guardar
+                    </button>
+
+                    <button type="button"
+                            class="btn btn-secondary"
+                            [disabled]="guardando()"
+                            (click)="seleccionado = null">
+                        Cancelar
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+}
+
+<div class="card border-0 shadow-sm">
+
+    <div class="table-responsive">
+
+        <table class="table table-hover align-middle mb-0">
+
+            <thead class="table-light">
+                <tr>
+                    <th>Producto ID</th>
+                    <th>Producto</th>
+                    <th>Existencias</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                @for (inventario of inventarios(); track inventario.id) {
+
+                    <tr>
+
+                        <td>{{ inventario.productoId }}</td>
+
+                        <td>{{ inventario.nombreProducto }}</td>
+
+                        <td>{{ inventario.cantidad }}</td>
+
+                        <td>
+
+                            <span class="badge"
+                                  [class.bg-success]="inventario.cantidad > 0"
+                                  [class.bg-danger]="inventario.cantidad === 0">
+
+                                {{ inventario.cantidad > 0 ? 'Disponible' : 'Agotado' }}
+
+                            </span>
+
+                        </td>
+
+                        <td>
+
+                            <button class="btn btn-sm btn-outline-primary"
+                                    (click)="editar(inventario)">
+
+                                Actualizar
+
+                            </button>
+
+                        </td>
+
+                    </tr>
+
+                } @empty {
+
+                    <tr>
+                        <td colspan="5" class="text-center text-muted p-4">
+                            No hay inventarios registrados
+                        </td>
+                    </tr>
+
+                }
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>

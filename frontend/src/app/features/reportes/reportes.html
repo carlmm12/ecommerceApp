@@ -1,0 +1,231 @@
+<div class="d-flex justify-content-between align-items-center mb-4">
+
+    <div>
+        <h2 class="fw-bold">Reportes</h2>
+        <p class="text-muted mb-0">
+            Indicadores comerciales del ecommerce
+        </p>
+    </div>
+
+    <button class="btn btn-primary"
+            [disabled]="cargando()"
+            (click)="consultarReportes()">
+
+        <i class="bi bi-arrow-clockwise"></i>
+        Actualizar
+
+    </button>
+
+</div>
+
+@if (error()) {
+    <div class="alert alert-danger">{{ error() }}</div>
+}
+
+@if (cargando()) {
+    <div class="alert alert-info">
+        Consultando reportes...
+    </div>
+}
+
+<div class="row g-3 mb-4">
+
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm p-3">
+            <i class="bi bi-box-seam text-primary fs-2"></i>
+            <p class="text-muted mb-1">Productos activos</p>
+            <h3>{{ productosActivos().length }}</h3>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm p-3">
+            <i class="bi bi-trophy text-success fs-2"></i>
+            <p class="text-muted mb-1">Productos destacados</p>
+            <h3>{{ productosVendidos().length }}</h3>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm p-3">
+            <i class="bi bi-people text-warning fs-2"></i>
+            <p class="text-muted mb-1">Clientes destacados</p>
+            <h3>{{ clientesFrecuentes().length }}</h3>
+        </div>
+    </div>
+
+</div>
+
+<!-- Productos activos -->
+
+<div class="card border-0 shadow-sm mb-4">
+
+    <div class="card-header bg-white py-3">
+        <h5 class="mb-0">
+            <i class="bi bi-box-seam"></i>
+            Productos activos
+        </h5>
+    </div>
+
+    <div class="table-responsive">
+
+        <table class="table table-hover align-middle mb-0">
+
+            <thead class="table-light">
+                <tr>
+                    <th>Codigo</th>
+                    <th>Nombre</th>
+                    <th>Categoria</th>
+                    <th>Precio</th>
+                    <th>Existencias</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                @for (producto of productosActivos(); track producto.id) {
+
+                    <tr>
+                        <td>{{ producto.codigo }}</td>
+                        <td>{{ producto.nombre }}</td>
+                        <td>{{ producto.categoria }}</td>
+                        <td>{{ producto.precio | currency:'COP' }}</td>
+                        <td>{{ producto.cantidad }}</td>
+                    </tr>
+
+                } @empty {
+
+                    <tr>
+                        <td colspan="5"
+                            class="text-center text-muted p-4">
+                            No hay productos activos
+                        </td>
+                    </tr>
+
+                }
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+<!-- Productos mas vendidos -->
+
+<div class="card border-0 shadow-sm mb-4">
+
+    <div class="card-header bg-white py-3">
+        <h5 class="mb-0">
+            <i class="bi bi-trophy"></i>
+            Top 5 productos mas vendidos
+        </h5>
+    </div>
+
+    <div class="table-responsive">
+
+        <table class="table table-hover align-middle mb-0">
+
+            <thead class="table-light">
+                <tr>
+                    <th>Posicion</th>
+                    <th>Codigo</th>
+                    <th>Producto</th>
+                    <th>Unidades vendidas</th>
+                    <th>Ventas brutas</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                @for (producto of productosVendidos();
+                      track producto.id; let posicion = $index) {
+
+                    <tr>
+
+                        <td>{{ posicion + 1 }}</td>
+                        <td>{{ producto.codigo }}</td>
+                        <td>{{ producto.nombre }}</td>
+                        <td>{{ producto.unidades_vendidas }}</td>
+                        <td>{{ producto.valor_ventas | currency:'COP' }}</td>
+
+                    </tr>
+
+                } @empty {
+
+                    <tr>
+                        <td colspan="5"
+                            class="text-center text-muted p-4">
+                            No hay ventas registradas
+                        </td>
+                    </tr>
+
+                }
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+<!-- Clientes frecuentes -->
+
+<div class="card border-0 shadow-sm">
+
+    <div class="card-header bg-white py-3">
+        <h5 class="mb-0">
+            <i class="bi bi-people"></i>
+            Top 5 clientes frecuentes
+        </h5>
+    </div>
+
+    <div class="table-responsive">
+
+        <table class="table table-hover align-middle mb-0">
+
+            <thead class="table-light">
+                <tr>
+                    <th>Posicion</th>
+                    <th>Nombre</th>
+                    <th>Correo</th>
+                    <th>Total compras</th>
+                    <th>Total gastado</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                @for (cliente of clientesFrecuentes();
+                      track cliente.id; let posicion = $index) {
+
+                    <tr>
+
+                        <td>{{ posicion + 1 }}</td>
+                        <td>{{ cliente.nombre }}</td>
+                        <td>{{ cliente.correo }}</td>
+                        <td>{{ cliente.total_compras }}</td>
+                        <td>{{ cliente.total_gastado | currency:'COP' }}</td>
+
+                    </tr>
+
+                } @empty {
+
+                    <tr>
+                        <td colspan="5"
+                            class="text-center text-muted p-4">
+                            No hay clientes con compras registradas
+                        </td>
+                    </tr>
+
+                }
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>

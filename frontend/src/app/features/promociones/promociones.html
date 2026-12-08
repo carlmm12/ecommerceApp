@@ -1,0 +1,264 @@
+<div class="d-flex justify-content-between align-items-center mb-4">
+
+    <div>
+        <h2 class="fw-bold">Promociones</h2>
+        <p class="text-muted mb-0">Configuracion de descuentos</p>
+    </div>
+
+    <button class="btn btn-primary" (click)="nuevo()">
+        <i class="bi bi-plus-lg"></i>
+        Nueva promocion
+    </button>
+
+</div>
+
+@if (error()) {
+    <div class="alert alert-danger">{{ error() }}</div>
+}
+
+@if (mensaje()) {
+    <div class="alert alert-success">{{ mensaje() }}</div>
+}
+
+@if (mostrarFormulario()) {
+
+    <div class="card border-0 shadow-sm mb-4">
+
+        <div class="card-body">
+
+            <h5>
+                {{ promocionId === null ? 'Nueva promocion' : 'Editar promocion' }}
+            </h5>
+
+            <form #form="ngForm" (ngSubmit)="guardar()">
+
+                <div class="row g-3">
+
+                    <div class="col-md-6">
+
+                        <label class="form-label">Nombre</label>
+
+                        <input class="form-control"
+                               name="nombre"
+                               [(ngModel)]="formulario.nombre"
+                               maxlength="100"
+                               required>
+
+                    </div>
+
+                    <div class="col-md-3">
+
+                        <label class="form-label">Hora inicio</label>
+
+                        <input type="time"
+                               class="form-control"
+                               name="horaInicio"
+                               [(ngModel)]="formulario.horaInicio"
+                               step="1"
+                               required>
+
+                    </div>
+
+                    <div class="col-md-3">
+
+                        <label class="form-label">Hora fin</label>
+
+                        <input type="time"
+                               class="form-control"
+                               name="horaFin"
+                               [(ngModel)]="formulario.horaFin"
+                               step="1"
+                               required>
+
+                    </div>
+
+                    <div class="col-md-4">
+
+                        <label class="form-label">Descuento normal (%)</label>
+
+                        <input type="number"
+                               class="form-control"
+                               name="descuentoNormal"
+                               [(ngModel)]="formulario.descuentoNormal"
+                               min="0"
+                               max="100"
+                               step="0.01"
+                               required>
+
+                    </div>
+
+                    <div class="col-md-4">
+
+                        <label class="form-label">Descuento aleatorio (%)</label>
+
+                        <input type="number"
+                               class="form-control"
+                               name="descuentoAleatorio"
+                               [(ngModel)]="formulario.descuentoAleatorio"
+                               min="0"
+                               max="100"
+                               step="0.01"
+                               required>
+
+                    </div>
+
+                    <div class="col-md-4">
+
+                        <label class="form-label">Descuento frecuente (%)</label>
+
+                        <input type="number"
+                               class="form-control"
+                               name="descuentoFrecuente"
+                               [(ngModel)]="formulario.descuentoFrecuente"
+                               min="0"
+                               max="100"
+                               step="0.01"
+                               required>
+
+                    </div>
+
+                    <div class="col-md-6">
+
+                        <label class="form-label">
+                            Compras minimas para cliente frecuente
+                        </label>
+
+                        <input type="number"
+                               class="form-control"
+                               name="minimoComprasFrecuente"
+                               [(ngModel)]="formulario.minimoComprasFrecuente"
+                               min="1"
+                               step="1"
+                               required>
+
+                    </div>
+
+                    <div class="col-md-6 d-flex align-items-end">
+
+                        <div class="form-check form-switch mb-2">
+
+                            <input type="checkbox"
+                                   class="form-check-input"
+                                   id="promocionActiva"
+                                   name="activo"
+                                   [(ngModel)]="formulario.activo">
+
+                            <label class="form-check-label"
+                                   for="promocionActiva">
+
+                                Promocion activa
+
+                            </label>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div class="mt-3 d-flex gap-2">
+
+                    <button type="submit"
+                            class="btn btn-success"
+                            [disabled]="form.invalid || guardando()
+                            || formulario.minimoComprasFrecuente % 1 !== 0">
+                        Guardar
+                    </button>
+
+                    <button type="button"
+                            class="btn btn-secondary"
+                            [disabled]="guardando()"
+                            (click)="mostrarFormulario.set(false)">
+                        Cancelar
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+}
+
+<div class="card border-0 shadow-sm">
+
+    <div class="table-responsive">
+
+        <table class="table table-hover align-middle mb-0">
+
+            <thead class="table-light">
+                <tr>
+                    <th>Nombre</th>
+                    <th>Horario</th>
+                    <th>Normal</th>
+                    <th>Aleatorio</th>
+                    <th>Frecuente</th>
+                    <th>Compras minimas</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                @for (promocion of promociones(); track promocion.id) {
+
+                    <tr>
+
+                        <td>{{ promocion.nombre }}</td>
+
+                        <td>
+                            {{ promocion.horaInicio }} -
+                            {{ promocion.horaFin }}
+                        </td>
+
+                        <td>{{ promocion.descuentoNormal }}%</td>
+
+                        <td>{{ promocion.descuentoAleatorio }}%</td>
+
+                        <td>{{ promocion.descuentoFrecuente }}%</td>
+
+                        <td>{{ promocion.minimoComprasFrecuente }}</td>
+
+                        <td>
+
+                            <span class="badge"
+                                  [class.bg-success]="promocion.activo"
+                                  [class.bg-secondary]="!promocion.activo">
+
+                                {{ promocion.activo ? 'Activa' : 'Inactiva' }}
+
+                            </span>
+
+                        </td>
+
+                        <td>
+
+                            <button class="btn btn-sm btn-outline-primary"
+                                    (click)="editar(promocion)">
+                                Editar
+                            </button>
+
+                        </td>
+
+                    </tr>
+
+                } @empty {
+
+                    <tr>
+                        <td colspan="8" class="text-center text-muted p-4">
+                            No hay promociones registradas
+                        </td>
+                    </tr>
+
+                }
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
