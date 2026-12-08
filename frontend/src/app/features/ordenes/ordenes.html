@@ -1,0 +1,367 @@
+<h2 class="fw-bold">Ordenes</h2>
+
+<p class="text-muted">Gestion de compras y pedidos</p>
+
+@if (error()) {
+    <div class="alert alert-danger">{{ error() }}</div>
+}
+
+@if (mensaje()) {
+    <div class="alert alert-success">{{ mensaje() }}</div>
+}
+
+@if (autenticacion.tieneRol('CLIENTE')) {
+
+    <div class="card border-0 shadow-sm mb-4">
+
+        <div class="card-body">
+
+            <h5 class="mb-3">Nueva compra</h5>
+
+            <div class="row g-3 align-items-end">
+
+                <div class="col-md-6">
+
+                    <label class="form-label">Producto</label>
+
+                    <select class="form-select"
+                            [(ngModel)]="productoId">
+
+                        <option [ngValue]="null">
+                            Seleccionar producto
+                        </option>
+
+                        @for (producto of productos(); track producto.id) {
+
+                            <option [ngValue]="producto.id">
+                                {{ producto.nombre }} -
+                                {{ producto.precio | currency:'COP' }}
+                            </option>
+
+                        }
+
+                    </select>
+
+                </div>
+
+                <div class="col-md-3">
+
+                    <label class="form-label">Cantidad</label>
+
+                    <input type="number"
+                           class="form-control"
+                           [(ngModel)]="cantidad"
+                           min="1"
+                           step="1">
+
+                </div>
+
+                <div class="col-md-3">
+
+                    <button class="btn btn-primary w-100"
+                            [disabled]="procesando()"
+                            (click)="agregarProducto()">
+
+                        <i class="bi bi-plus-lg"></i>
+                        Agregar
+
+                    </button>
+
+                </div>
+
+            </div>
+
+            <hr>
+
+            <h6>Carrito de compras</h6>
+
+            <div class="table-responsive">
+
+                <table class="table align-middle">
+
+                    <thead>
+                        <tr>
+                            <th>Producto</th>
+                            <th>Cantidad</th>
+                            <th>Precio unitario</th>
+                            <th>Accion</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        @for (item of carrito(); track item.productoId) {
+
+                            <tr>
+
+                                <td>
+                                    {{ obtenerProducto(item.productoId)?.nombre }}
+                                </td>
+
+                                <td>{{ item.cantidad }}</td>
+
+                                <td>
+                                    {{ obtenerProducto(item.productoId)?.precio
+                                        | currency:'COP' }}
+                                </td>
+
+                                <td>
+                                    <button class="btn btn-sm btn-outline-danger"
+                                            [disabled]="procesando()"
+                                            (click)="quitarProducto(item.productoId)">
+
+                                        <i class="bi bi-trash"></i>
+
+                                    </button>
+                                </td>
+
+                            </tr>
+
+                        } @empty {
+
+                            <tr>
+                                <td colspan="4"
+                                    class="text-center text-muted">
+                                    El carrito esta vacio
+                                </td>
+                            </tr>
+
+                        }
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <h5 class="text-end">
+                Subtotal estimado:
+                {{ calcularSubtotal() | currency:'COP' }}
+            </h5>
+
+            <p class="small text-muted">
+                Los descuentos y el total definitivo se calculan
+                al registrar la orden.
+            </p>
+
+            <div class="d-flex flex-wrap gap-2">
+
+                <button class="btn btn-success"
+                        [disabled]="carrito().length === 0 || procesando()"
+                        (click)="crearOrden(false)">
+
+                    <i class="bi bi-cart-check"></i>
+                    Realizar compra
+
+                </button>
+
+                <button class="btn btn-warning"
+                        [disabled]="procesando()"
+                        (click)="crearOrden(true)">
+
+                    <i class="bi bi-shuffle"></i>
+                    Compra aleatoria
+
+                </button>
+
+            </div>
+
+            <p class="small text-muted mt-2 mb-0">
+                La compra aleatoria selecciona un producto disponible.
+                Los descuentos dependen de la promocion vigente.
+            </p>
+
+        </div>
+
+    </div>
+
+}
+
+@if (ordenSeleccionada(); as orden) {
+
+    <div class="card border-0 shadow-sm mb-4">
+
+        <div class="card-body">
+
+            <div class="d-flex justify-content-between">
+
+                <h5>Detalle de orden #{{ orden.id }}</h5>
+
+                <button class="btn-close"
+                        (click)="ordenSeleccionada.set(null)">
+                </button>
+
+            </div>
+
+            <p>Estado: <strong>{{ orden.estado }}</strong></p>
+
+            <div class="table-responsive">
+
+                <table class="table">
+
+                    <thead>
+                        <tr>
+                            <th>Producto</th>
+                            <th>Cantidad</th>
+                            <th>Precio</th>
+                            <th>Subtotal</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        @for (detalle of orden.detalles; track detalle.id) {
+
+                            <tr>
+                                <td>{{ detalle.nombreProducto }}</td>
+                                <td>{{ detalle.cantidad }}</td>
+                                <td>{{ detalle.precioUnitario | currency:'COP' }}</td>
+                                <td>{{ detalle.subtotal | currency:'COP' }}</td>
+                            </tr>
+
+                        }
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <div class="text-end">
+
+                <p>
+                    Subtotal:
+                    {{ orden.subtotal | currency:'COP' }}
+                </p>
+
+                <p class="text-success">
+                    Descuento ({{ orden.porcentajeDescuento }}%):
+                    -{{ orden.valorDescuento | currency:'COP' }}
+                </p>
+
+                <h4 class="fw-bold">
+                    Total: {{ orden.total | currency:'COP' }}
+                </h4>
+
+            </div>
+
+        </div>
+
+    </div>
+
+}
+
+<div class="card border-0 shadow-sm">
+
+    <div class="card-header bg-white py-3">
+        <h5 class="mb-0">Historial de ordenes</h5>
+    </div>
+
+    <div class="table-responsive">
+
+        <table class="table table-hover align-middle mb-0">
+
+            <thead class="table-light">
+                <tr>
+                    <th>ID</th>
+
+                    @if (autenticacion.tieneRol('ADMINISTRADOR')) {
+                        <th>Cliente</th>
+                    }
+
+                    <th>Fecha</th>
+                    <th>Tipo</th>
+                    <th>Descuento</th>
+                    <th>Total</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                @for (orden of ordenes(); track orden.id) {
+
+                    <tr>
+
+                        <td>#{{ orden.id }}</td>
+
+                        @if (autenticacion.tieneRol('ADMINISTRADOR')) {
+                            <td>{{ orden.usuarioId }}</td>
+                        }
+
+                        <td>{{ orden.fechaCreacion | date:'dd/MM/yyyy HH:mm' }}</td>
+
+                        <td>{{ orden.aleatoria ? 'Aleatoria' : 'Normal' }}</td>
+
+                        <td>{{ orden.porcentajeDescuento }}%</td>
+
+                        <td>{{ orden.total | currency:'COP' }}</td>
+
+                        <td>
+
+                            <span class="badge"
+                                  [class.bg-warning]="orden.estado === 'PENDIENTE'"
+                                  [class.text-dark]="orden.estado === 'PENDIENTE'"
+                                  [class.bg-success]="orden.estado === 'COMPLETADA'"
+                                  [class.bg-danger]="orden.estado === 'CANCELADA'">
+
+                                {{ orden.estado }}
+
+                            </span>
+
+                        </td>
+
+                        <td>
+
+                            <div class="d-flex flex-wrap gap-1">
+
+                                <button class="btn btn-sm btn-outline-primary"
+                                        (click)="verDetalle(orden)">
+                                    Detalle
+                                </button>
+
+                                @if (orden.estado === 'PENDIENTE') {
+
+                                    @if (autenticacion.tieneRol('ADMINISTRADOR')) {
+
+                                        <button class="btn btn-sm btn-outline-success"
+                                                [disabled]="procesando()"
+                                                (click)="completar(orden)">
+                                            Completar
+                                        </button>
+
+                                    }
+
+                                    <button class="btn btn-sm btn-outline-danger"
+                                            [disabled]="procesando()"
+                                            (click)="cancelar(orden)">
+                                        Cancelar
+                                    </button>
+
+                                }
+
+                            </div>
+
+                        </td>
+
+                    </tr>
+
+                } @empty {
+
+                    <tr>
+                        <td colspan="8"
+                            class="text-center text-muted p-4">
+                            No hay ordenes registradas
+                        </td>
+                    </tr>
+
+                }
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
