@@ -3,251 +3,321 @@
 <p class="text-muted">Gestion de compras y pedidos</p>
 
 @if (error()) {
-    <div class="alert alert-danger">{{ error() }}</div>
+<div class="alert alert-danger">{{ error() }}</div>
 }
 
 @if (mensaje()) {
-    <div class="alert alert-success">{{ mensaje() }}</div>
+<div class="alert alert-success">{{ mensaje() }}</div>
 }
 
 @if (autenticacion.tieneRol('CLIENTE')) {
 
-    <div class="card border-0 shadow-sm mb-4">
+<div class="card border-0 shadow-sm mb-4">
 
-        <div class="card-body">
+    <div class="card-body">
 
-            <h5 class="mb-3">Nueva compra</h5>
+        <h6>Carrito de compras</h6>
 
-            <div class="row g-3 align-items-end">
+        <div class="table-responsive">
 
-                <div class="col-md-6">
+            <table class="table align-middle">
 
-                    <label class="form-label">Producto</label>
+                <thead>
+                    <tr>
+                        <th>Producto</th>
+                        <th>Cantidad</th>
+                        <th>Precio unitario</th>
+                        <th>Accion</th>
+                    </tr>
+                </thead>
 
-                    <select class="form-select"
-                            [(ngModel)]="productoId">
+                <tbody>
 
-                        <option [ngValue]="null">
-                            Seleccionar producto
-                        </option>
+                    @for (item of carrito(); track item.productoId) {
 
-                        @for (producto of productos(); track producto.id) {
+                    <tr>
 
-                            <option [ngValue]="producto.id">
-                                {{ producto.nombre }} -
-                                {{ producto.precio | currency:'COP' }}
-                            </option>
+                        <td>
+                            {{ obtenerProducto(item.productoId)?.nombre }}
+                        </td>
 
-                        }
+                        <td>{{ item.cantidad }}</td>
 
-                    </select>
+                        <td>
+                            {{ obtenerProducto(item.productoId)?.precio
+                            | currency:'COP' }}
+                        </td>
 
-                </div>
+                        <td>
+                            <button class="btn btn-sm btn-outline-danger" [disabled]="procesando()"
+                                (click)="quitarProducto(item.productoId)">
 
-                <div class="col-md-3">
+                                <i class="bi bi-trash"></i>
 
-                    <label class="form-label">Cantidad</label>
+                            </button>
+                        </td>
 
-                    <input type="number"
-                           class="form-control"
-                           [(ngModel)]="cantidad"
-                           min="1"
-                           step="1">
+                    </tr>
 
-                </div>
+                    } @empty {
 
-                <div class="col-md-3">
+                    <tr>
+                        <td colspan="4" class="text-center text-muted">
+                            El carrito esta vacio
+                        </td>
+                    </tr>
 
-                    <button class="btn btn-primary w-100"
-                            [disabled]="procesando()"
-                            (click)="agregarProducto()">
+                    }
 
-                        <i class="bi bi-plus-lg"></i>
-                        Agregar
+                </tbody>
 
-                    </button>
-
-                </div>
-
-            </div>
-
-            <hr>
-
-            <h6>Carrito de compras</h6>
-
-            <div class="table-responsive">
-
-                <table class="table align-middle">
-
-                    <thead>
-                        <tr>
-                            <th>Producto</th>
-                            <th>Cantidad</th>
-                            <th>Precio unitario</th>
-                            <th>Accion</th>
-                        </tr>
-                    </thead>
-
-                    <tbody>
-
-                        @for (item of carrito(); track item.productoId) {
-
-                            <tr>
-
-                                <td>
-                                    {{ obtenerProducto(item.productoId)?.nombre }}
-                                </td>
-
-                                <td>{{ item.cantidad }}</td>
-
-                                <td>
-                                    {{ obtenerProducto(item.productoId)?.precio
-                                        | currency:'COP' }}
-                                </td>
-
-                                <td>
-                                    <button class="btn btn-sm btn-outline-danger"
-                                            [disabled]="procesando()"
-                                            (click)="quitarProducto(item.productoId)">
-
-                                        <i class="bi bi-trash"></i>
-
-                                    </button>
-                                </td>
-
-                            </tr>
-
-                        } @empty {
-
-                            <tr>
-                                <td colspan="4"
-                                    class="text-center text-muted">
-                                    El carrito esta vacio
-                                </td>
-                            </tr>
-
-                        }
-
-                    </tbody>
-
-                </table>
-
-            </div>
-
-            <h5 class="text-end">
-                Subtotal estimado:
-                {{ calcularSubtotal() | currency:'COP' }}
-            </h5>
-
-            <p class="small text-muted">
-                Los descuentos y el total definitivo se calculan
-                al registrar la orden.
-            </p>
-
-            <div class="d-flex flex-wrap gap-2">
-
-                <button class="btn btn-success"
-                        [disabled]="carrito().length === 0 || procesando()"
-                        (click)="crearOrden(false)">
-
-                    <i class="bi bi-cart-check"></i>
-                    Realizar compra
-
-                </button>
-
-                <button class="btn btn-warning"
-                        [disabled]="procesando()"
-                        (click)="crearOrden(true)">
-
-                    <i class="bi bi-shuffle"></i>
-                    Compra aleatoria
-
-                </button>
-
-            </div>
-
-            <p class="small text-muted mt-2 mb-0">
-                La compra aleatoria selecciona un producto disponible.
-                Los descuentos dependen de la promocion vigente.
-            </p>
+            </table>
 
         </div>
 
+        <h5 class="text-end">
+            Subtotal estimado:
+            {{ calcularSubtotal() | currency:'COP' }}
+        </h5>
+
+        <p class="small text-muted">
+            Los descuentos y el total definitivo se calculan
+            al registrar la orden.
+        </p>
+
+        <div class="d-flex flex-wrap gap-2">
+
+            <button class="btn btn-success" [disabled]="carrito().length === 0 || procesando()"
+                (click)="crearOrden(false)">
+
+                <i class="bi bi-cart-check"></i>
+                Realizar compra
+
+            </button>
+
+            <button class="btn btn-warning" [disabled]="procesando()" (click)="crearOrden(true)">
+
+                <i class="bi bi-shuffle"></i>
+                Compra aleatoria
+
+            </button>
+
+        </div>
+
+        <p class="small text-muted mt-2 mb-0">
+            La compra aleatoria selecciona un producto disponible.
+            Los descuentos dependen de la promocion vigente.
+        </p>
+
     </div>
+
+</div>
 
 }
 
 @if (ordenSeleccionada(); as orden) {
 
-    <div class="card border-0 shadow-sm mb-4">
+<div class="modal-backdrop show"></div>
 
-        <div class="card-body">
+<div class="modal show d-block"
+     tabindex="-1"
+     role="dialog"
+     aria-modal="true"
+     aria-labelledby="tituloDetalleOrden"
+     (keydown.escape)="ordenSeleccionada.set(null)">
 
-            <div class="d-flex justify-content-between">
+    <div class="modal-dialog modal-lg
+                modal-dialog-centered modal-dialog-scrollable">
 
-                <h5>Detalle de orden #{{ orden.id }}</h5>
+        <div class="modal-content border-0 shadow-lg">
 
-                <button class="btn-close"
+            <div class="modal-header">
+
+                <h5 class="modal-title fw-bold"
+                    id="tituloDetalleOrden">
+
+                    <i class="bi bi-receipt me-2"></i>
+                    Detalle de orden #{{ orden.id }}
+
+                </h5>
+
+                <button type="button"
+                        class="btn-close"
+                        aria-label="Cerrar"
                         (click)="ordenSeleccionada.set(null)">
                 </button>
 
             </div>
 
-            <p>Estado: <strong>{{ orden.estado }}</strong></p>
+            <div class="modal-body p-4">
 
-            <div class="table-responsive">
+                <div class="row g-3 mb-4">
 
-                <table class="table">
+                    @if (autenticacion.tieneRol('ADMINISTRADOR')) {
 
-                    <thead>
-                        <tr>
-                            <th>Producto</th>
-                            <th>Cantidad</th>
-                            <th>Precio</th>
-                            <th>Subtotal</th>
-                        </tr>
-                    </thead>
+                    <div class="col-6">
+                        <small class="text-muted">Cliente</small>
+                        <div class="fw-semibold">
+                            #{{ orden.usuarioId }}
+                        </div>
+                    </div>
 
-                    <tbody>
+                    }
 
-                        @for (detalle of orden.detalles; track detalle.id) {
+                    <div class="col-6">
+                        <small class="text-muted">Fecha</small>
+                        <div class="fw-semibold">
+                            {{ orden.fechaCreacion
+                            | date:'dd/MM/yyyy HH:mm' }}
+                        </div>
+                    </div>
+
+                    <div class="col-6">
+                        <small class="text-muted">Tipo de compra</small>
+                        <div class="fw-semibold">
+                            {{ orden.aleatoria ? 'Aleatoria' : 'Normal' }}
+                        </div>
+                    </div>
+
+                    <div class="col-6">
+                        <small class="text-muted">Estado</small>
+
+                        <div>
+                            <span class="badge"
+                                  [class.bg-warning]="orden.estado === 'PENDIENTE'"
+                                  [class.text-dark]="orden.estado === 'PENDIENTE'"
+                                  [class.bg-success]="orden.estado === 'COMPLETADA'"
+                                  [class.bg-danger]="orden.estado === 'CANCELADA'">
+
+                                {{ orden.estado }}
+
+                            </span>
+                        </div>
+                    </div>
+
+                </div>
+
+                <h6 class="fw-bold mb-3">
+                    Productos de la orden
+                </h6>
+
+                <div class="table-responsive">
+
+                    <table class="table align-middle">
+
+                        <thead class="table-light">
+                            <tr>
+                                <th>Producto</th>
+                                <th>Cantidad</th>
+                                <th>Precio unitario</th>
+                                <th>Subtotal</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            @for (detalle of orden.detalles; track detalle.id) {
 
                             <tr>
                                 <td>{{ detalle.nombreProducto }}</td>
                                 <td>{{ detalle.cantidad }}</td>
-                                <td>{{ detalle.precioUnitario | currency:'COP' }}</td>
-                                <td>{{ detalle.subtotal | currency:'COP' }}</td>
+                                <td>
+                                    {{ detalle.precioUnitario | currency:'COP' }}
+                                </td>
+                                <td>
+                                    {{ detalle.subtotal | currency:'COP' }}
+                                </td>
                             </tr>
 
-                        }
+                            }
 
-                    </tbody>
+                        </tbody>
 
-                </table>
+                    </table>
+
+                </div>
+
+                <div class="bg-light rounded p-4 mt-3">
+
+                    @if (autenticacion.tieneRol('ADMINISTRADOR')) {
+                        <h6 class="fw-bold mb-3">
+                            Información de descuentos
+                        </h6>
+                    } @else {
+                        <h6 class="fw-bold mb-3">
+                            Resumen de compra
+                        </h6>
+                    }
+
+                    <div class="d-flex justify-content-between mb-2">
+
+                        <span>Subtotal</span>
+
+                        <strong>
+                            {{ orden.subtotal | currency:'COP' }}
+                        </strong>
+
+                    </div>
+
+                    <div class="d-flex justify-content-between
+                                text-success mb-2">
+
+                        <span>Porcentaje de descuento</span>
+
+                        <strong>
+                            {{ orden.porcentajeDescuento }}%
+                        </strong>
+
+                    </div>
+
+                    <div class="d-flex justify-content-between
+                                text-success mb-2">
+
+                        <span>
+                            {{ autenticacion.tieneRol('ADMINISTRADOR')
+                            ? 'Valor descontado' : 'Ahorro total' }}
+                        </span>
+
+                        <strong>
+                            -{{ orden.valorDescuento | currency:'COP' }}
+                        </strong>
+
+                    </div>
+
+                    <hr>
+
+                    <div class="d-flex justify-content-between
+                                align-items-center">
+
+                        <h5 class="fw-bold mb-0">Total</h5>
+
+                        <h4 class="fw-bold text-primary mb-0">
+                            {{ orden.total | currency:'COP' }}
+                        </h4>
+
+                    </div>
+
+                </div>
 
             </div>
 
-            <div class="text-end">
+            <div class="modal-footer">
 
-                <p>
-                    Subtotal:
-                    {{ orden.subtotal | currency:'COP' }}
-                </p>
+                <button type="button"
+                        class="btn btn-secondary px-4"
+                        (click)="ordenSeleccionada.set(null)">
 
-                <p class="text-success">
-                    Descuento ({{ orden.porcentajeDescuento }}%):
-                    -{{ orden.valorDescuento | currency:'COP' }}
-                </p>
+                    Cerrar
 
-                <h4 class="fw-bold">
-                    Total: {{ orden.total | currency:'COP' }}
-                </h4>
+                </button>
 
             </div>
 
         </div>
 
     </div>
+
+</div>
 
 }
 
@@ -266,7 +336,7 @@
                     <th>ID</th>
 
                     @if (autenticacion.tieneRol('ADMINISTRADOR')) {
-                        <th>Cliente</th>
+                    <th>Cliente</th>
                     }
 
                     <th>Fecha</th>
@@ -282,79 +352,74 @@
 
                 @for (orden of ordenes(); track orden.id) {
 
-                    <tr>
+                <tr>
 
-                        <td>#{{ orden.id }}</td>
+                    <td>#{{ orden.id }}</td>
 
-                        @if (autenticacion.tieneRol('ADMINISTRADOR')) {
-                            <td>{{ orden.usuarioId }}</td>
-                        }
+                    @if (autenticacion.tieneRol('ADMINISTRADOR')) {
+                    <td>{{ orden.usuarioId }}</td>
+                    }
 
-                        <td>{{ orden.fechaCreacion | date:'dd/MM/yyyy HH:mm' }}</td>
+                    <td>{{ orden.fechaCreacion | date:'dd/MM/yyyy HH:mm' }}</td>
 
-                        <td>{{ orden.aleatoria ? 'Aleatoria' : 'Normal' }}</td>
+                    <td>{{ orden.aleatoria ? 'Aleatoria' : 'Normal' }}</td>
 
-                        <td>{{ orden.porcentajeDescuento }}%</td>
+                    <td>{{ orden.porcentajeDescuento }}%</td>
 
-                        <td>{{ orden.total | currency:'COP' }}</td>
+                    <td>{{ orden.total | currency:'COP' }}</td>
 
-                        <td>
+                    <td>
 
-                            <span class="badge"
-                                  [class.bg-warning]="orden.estado === 'PENDIENTE'"
-                                  [class.text-dark]="orden.estado === 'PENDIENTE'"
-                                  [class.bg-success]="orden.estado === 'COMPLETADA'"
-                                  [class.bg-danger]="orden.estado === 'CANCELADA'">
+                        <span class="badge" [class.bg-warning]="orden.estado === 'PENDIENTE'"
+                            [class.text-dark]="orden.estado === 'PENDIENTE'"
+                            [class.bg-success]="orden.estado === 'COMPLETADA'"
+                            [class.bg-danger]="orden.estado === 'CANCELADA'">
 
-                                {{ orden.estado }}
+                            {{ orden.estado }}
 
-                            </span>
+                        </span>
 
-                        </td>
+                    </td>
 
-                        <td>
+                    <td>
 
-                            <div class="d-flex flex-wrap gap-1">
+                        <div class="d-flex flex-wrap gap-1">
 
-                                <button class="btn btn-sm btn-outline-primary"
-                                        (click)="verDetalle(orden)">
-                                    Detalle
-                                </button>
+                            <button class="btn btn-sm btn-outline-primary" (click)="verDetalle(orden)">
+                                Detalle
+                            </button>
 
-                                @if (orden.estado === 'PENDIENTE') {
+                            @if (orden.estado === 'PENDIENTE') {
 
-                                    @if (autenticacion.tieneRol('ADMINISTRADOR')) {
+                            @if (autenticacion.tieneRol('ADMINISTRADOR')) {
 
-                                        <button class="btn btn-sm btn-outline-success"
-                                                [disabled]="procesando()"
-                                                (click)="completar(orden)">
-                                            Completar
-                                        </button>
+                            <button class="btn btn-sm btn-outline-success" [disabled]="procesando()"
+                                (click)="completar(orden)">
+                                Completar
+                            </button>
 
-                                    }
+                            }
 
-                                    <button class="btn btn-sm btn-outline-danger"
-                                            [disabled]="procesando()"
-                                            (click)="cancelar(orden)">
-                                        Cancelar
-                                    </button>
+                            <button class="btn btn-sm btn-outline-danger" [disabled]="procesando()"
+                                (click)="cancelar(orden)">
+                                Cancelar
+                            </button>
 
-                                }
+                            }
 
-                            </div>
+                        </div>
 
-                        </td>
+                    </td>
 
-                    </tr>
+                </tr>
 
                 } @empty {
 
-                    <tr>
-                        <td colspan="8"
-                            class="text-center text-muted p-4">
-                            No hay ordenes registradas
-                        </td>
-                    </tr>
+                <tr>
+                    <td colspan="8" class="text-center text-muted p-4">
+                        No hay ordenes registradas
+                    </td>
+                </tr>
 
                 }
 
