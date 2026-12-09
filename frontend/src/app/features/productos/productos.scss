@@ -1,0 +1,69 @@
+.producto-card {
+    border: 1px solid #e5e7eb;
+    border-radius: 14px;
+    overflow: hidden;
+    background: #ffffff;
+    transition: transform 0.2s ease,
+                box-shadow 0.2s ease;
+}
+
+.producto-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.09);
+}
+
+.producto-imagen {
+    height: 200px;
+    background: linear-gradient(
+        135deg,
+        #f8fafc,
+        #e2e8f0
+    );
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.producto-imagen i {
+    font-size: 5rem;
+    color: #334155;
+}
+
+.producto-card .card-body {
+    padding: 20px;
+}
+
+.producto-categoria {
+    color: #64748b;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.producto-nombre {
+    color: #172b4d;
+    font-weight: 700;
+    margin-top: 8px;
+    margin-bottom: 5px;
+}
+
+.producto-descripcion {
+    color: #64748b;
+    font-size: 0.9rem;
+    min-height: 45px;
+    overflow-wrap: anywhere;
+}
+
+.producto-precio {
+    color: #172b4d;
+    font-size: 1.5rem;
+    font-weight: 800;
+}
+
+.producto-card .btn {
+    border-radius: 8px;
+    padding: 10px;
+    font-weight: 500;
+}

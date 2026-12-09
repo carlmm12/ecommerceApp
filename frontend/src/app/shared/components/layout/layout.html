@@ -7,12 +7,34 @@
 
     <div class="d-flex align-items-center gap-3">
 
+        @if (autenticacion.tieneRol('CLIENTE')) {
+
+        <a routerLink="/ordenes" class="btn btn-outline-light position-relative me-2">
+
+            <i class="bi bi-cart3"></i>
+
+            <span class="ms-2">Mi carrito</span>
+
+            @if (carritoService.cantidadTotal() > 0) {
+
+            <span class="position-absolute top-0 start-100
+                         translate-middle badge rounded-pill bg-danger">
+
+                {{ carritoService.cantidadTotal() }}
+
+            </span>
+
+            }
+
+        </a>
+
+        }
+
         <span class="text-white">
             {{ autenticacion.usuario()?.nombre }}
         </span>
 
-        <button class="btn btn-outline-light btn-sm"
-                (click)="cerrarSesion()">
+        <button class="btn btn-outline-light btn-sm" (click)="cerrarSesion()">
 
             <i class="bi bi-box-arrow-right"></i>
             Salir
@@ -35,18 +57,14 @@
 
             <nav class="nav flex-column mt-3 gap-2">
 
-                <a class="nav-link"
-                   routerLink="/productos"
-                   routerLinkActive="active">
+                <a class="nav-link" routerLink="/productos" routerLinkActive="active">
 
                     <i class="bi bi-box-seam"></i>
                     Productos
 
                 </a>
 
-                <a class="nav-link"
-                   routerLink="/ordenes"
-                   routerLinkActive="active">
+                <a class="nav-link" routerLink="/ordenes" routerLinkActive="active">
 
                     <i class="bi bi-cart"></i>
                     Ordenes
@@ -55,40 +73,30 @@
 
                 @if (autenticacion.tieneRol('ADMINISTRADOR')) {
 
-                    <a class="nav-link"
-                       routerLink="/inventarios"
-                       routerLinkActive="active">
-                        <i class="bi bi-boxes"></i>
-                        Inventarios
-                    </a>
+                <a class="nav-link" routerLink="/inventarios" routerLinkActive="active">
+                    <i class="bi bi-boxes"></i>
+                    Inventarios
+                </a>
 
-                    <a class="nav-link"
-                       routerLink="/usuarios"
-                       routerLinkActive="active">
-                        <i class="bi bi-people"></i>
-                        Usuarios
-                    </a>
+                <a class="nav-link" routerLink="/usuarios" routerLinkActive="active">
+                    <i class="bi bi-people"></i>
+                    Usuarios
+                </a>
 
-                    <a class="nav-link"
-                       routerLink="/promociones"
-                       routerLinkActive="active">
-                        <i class="bi bi-tags"></i>
-                        Promociones
-                    </a>
+                <a class="nav-link" routerLink="/promociones" routerLinkActive="active">
+                    <i class="bi bi-tags"></i>
+                    Promociones
+                </a>
 
-                    <a class="nav-link"
-                       routerLink="/reportes"
-                       routerLinkActive="active">
-                        <i class="bi bi-bar-chart"></i>
-                        Reportes
-                    </a>
+                <a class="nav-link" routerLink="/reportes" routerLinkActive="active">
+                    <i class="bi bi-bar-chart"></i>
+                    Reportes
+                </a>
 
-                    <a class="nav-link"
-                       routerLink="/auditorias"
-                       routerLinkActive="active">
-                        <i class="bi bi-clipboard-data"></i>
-                        Auditorias
-                    </a>
+                <a class="nav-link" routerLink="/auditorias" routerLinkActive="active">
+                    <i class="bi bi-clipboard-data"></i>
+                    Auditorias
+                </a>
 
                 }
 
