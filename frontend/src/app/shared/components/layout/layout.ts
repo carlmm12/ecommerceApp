@@ -11,6 +11,8 @@ import {
     AutenticacionService
 } from '../../../core/services/autenticacion.service';
 
+import { CarritoService } from '../../../core/services/carrito.service';
+
 @Component({
     selector: 'app-layout',
     imports: [
@@ -26,11 +28,14 @@ export class Layout {
     readonly autenticacion = inject(AutenticacionService);
 
     private readonly router = inject(Router);
+    readonly carritoService = inject(CarritoService);
 
     cerrarSesion(): void {
 
-        this.autenticacion.cerrarSesion();
+    this.carritoService.limpiar();
 
-        this.router.navigate(['/login']);
-    }
+    this.autenticacion.cerrarSesion();
+
+    this.router.navigate(['/login']);
+}
 }

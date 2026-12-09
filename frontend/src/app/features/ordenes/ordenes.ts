@@ -6,13 +6,13 @@ import { Observable, finalize } from 'rxjs';
 import { OrdenService } from '../../core/services/orden.service';
 import { ProductoService } from '../../core/services/producto.service';
 import { AutenticacionService } from '../../core/services/autenticacion.service';
+import { CarritoService } from '../../core/services/carrito.service';
 
 import { Producto } from '../../core/models/producto.model';
 
 import {
     Orden,
-    OrdenSolicitud,
-    DetalleOrdenSolicitud
+    OrdenSolicitud
 } from '../../core/models/orden.model';
 
 @Component({
@@ -30,7 +30,9 @@ export class Ordenes implements OnInit {
 
     readonly ordenes = signal<Orden[]>([]);
     readonly productos = signal<Producto[]>([]);
-    readonly carrito = signal<DetalleOrdenSolicitud[]>([]);
+    readonly carritoService = inject(CarritoService);
+
+    readonly carrito = this.carritoService.productos;
 
     readonly error = signal('');
     readonly mensaje = signal('');
@@ -76,50 +78,27 @@ export class Ordenes implements OnInit {
             || !Number.isInteger(this.cantidad)
             || this.cantidad <= 0) {
 
-            this.error.set('Selecciona un producto y una cantidad valida');
+            this.error.set(
+                'Selecciona un producto y una cantidad valida'
+            );
+
             return;
         }
 
-        const productoId = this.productoId;
-
-        const existente = this.carrito().find(
-            item => item.productoId === productoId
+        this.carritoService.agregar(
+            this.productoId,
+            this.cantidad
         );
-
-        if (existente) {
-
-            this.carrito.update(items =>
-                items.map(item =>
-                    item.productoId === productoId
-                        ? {
-                            ...item,
-                            cantidad: item.cantidad + this.cantidad
-                        }
-                        : item
-                )
-            );
-
-        } else {
-
-            this.carrito.update(items => [
-                ...items,
-                {
-                    productoId,
-                    cantidad: this.cantidad
-                }
-            ]);
-        }
 
         this.productoId = null;
         this.cantidad = 1;
+
         this.error.set('');
     }
 
     quitarProducto(productoId: number): void {
 
-        this.carrito.update(items =>
-            items.filter(item => item.productoId !== productoId)
-        );
+        this.carritoService.quitar(productoId);
     }
 
     obtenerProducto(productoId: number): Producto | undefined {
@@ -166,7 +145,7 @@ export class Ordenes implements OnInit {
         ).subscribe({
             next: orden => {
                 if (!aleatoria) {
-                    this.carrito.set([]);
+                    this.carritoService.limpiar();;
                 }
 
                 this.ordenSeleccionada.set(orden);

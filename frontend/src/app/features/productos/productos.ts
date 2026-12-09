@@ -5,6 +5,7 @@ import { finalize } from 'rxjs';
 
 import { ProductoService } from '../../core/services/producto.service';
 import { AutenticacionService } from '../../core/services/autenticacion.service';
+import { CarritoService } from '../../core/services/carrito.service';
 
 import {
     Producto,
@@ -29,6 +30,7 @@ export class Productos implements OnInit {
     readonly mensaje = signal('');
     readonly mostrarFormulario = signal(false);
     readonly guardando = signal(false);
+    readonly carritoService = inject(CarritoService);
 
     filtro: ProductoFiltro = {};
 

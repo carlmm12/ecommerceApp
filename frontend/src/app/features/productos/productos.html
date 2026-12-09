@@ -6,20 +6,20 @@
     </div>
 
     @if (autenticacion.tieneRol('ADMINISTRADOR')) {
-        <button class="btn btn-primary" (click)="nuevo()">
-            <i class="bi bi-plus-lg"></i>
-            Nuevo producto
-        </button>
+    <button class="btn btn-primary" (click)="nuevo()">
+        <i class="bi bi-plus-lg"></i>
+        Nuevo producto
+    </button>
     }
 
 </div>
 
 @if (error()) {
-    <div class="alert alert-danger">{{ error() }}</div>
+<div class="alert alert-danger">{{ error() }}</div>
 }
 
 @if (mensaje()) {
-    <div class="alert alert-success">{{ mensaje() }}</div>
+<div class="alert alert-success">{{ mensaje() }}</div>
 }
 
 <div class="card border-0 shadow-sm mb-4">
@@ -33,62 +33,45 @@
             <div class="row g-2">
 
                 <div class="col-md">
-                    <input class="form-control"
-                           placeholder="Nombre"
-                           name="nombre"
-                           [(ngModel)]="filtro.nombre">
+                    <input class="form-control" placeholder="Nombre" name="nombre" [(ngModel)]="filtro.nombre">
                 </div>
 
                 <div class="col-md">
-                    <input class="form-control"
-                           placeholder="Codigo"
-                           name="codigo"
-                           [(ngModel)]="filtro.codigo">
+                    <input class="form-control" placeholder="Codigo" name="codigo" [(ngModel)]="filtro.codigo">
                 </div>
 
                 <div class="col-md">
-                    <input class="form-control"
-                           placeholder="Categoria"
-                           name="categoria"
-                           [(ngModel)]="filtro.categoria">
+                    <input class="form-control" placeholder="Categoria" name="categoria" [(ngModel)]="filtro.categoria">
                 </div>
 
                 <div class="col-md">
-                    <input type="number"
-                           class="form-control"
-                           placeholder="Precio minimo"
-                           name="precioMinimo"
-                           [(ngModel)]="filtro.precioMinimo">
+                    <input type="number" class="form-control" placeholder="Precio minimo" name="precioMinimo"
+                        [(ngModel)]="filtro.precioMinimo">
                 </div>
 
                 <div class="col-md">
-                    <input type="number"
-                           class="form-control"
-                           placeholder="Precio maximo"
-                           name="precioMaximo"
-                           [(ngModel)]="filtro.precioMaximo">
+                    <input type="number" class="form-control" placeholder="Precio maximo" name="precioMaximo"
+                        [(ngModel)]="filtro.precioMaximo">
                 </div>
 
                 @if (autenticacion.tieneRol('ADMINISTRADOR')) {
-                    <div class="col-md">
-                        <select class="form-select"
-                                name="activo"
-                                [(ngModel)]="filtro.activo">
+                <div class="col-md">
+                    <select class="form-select" name="activo" [(ngModel)]="filtro.activo">
 
-                            <option [ngValue]="undefined">
-                                Todos
-                            </option>
+                        <option [ngValue]="undefined">
+                            Todos
+                        </option>
 
-                            <option [ngValue]="true">
-                                Activos
-                            </option>
+                        <option [ngValue]="true">
+                            Activos
+                        </option>
 
-                            <option [ngValue]="false">
-                                Inactivos
-                            </option>
+                        <option [ngValue]="false">
+                            Inactivos
+                        </option>
 
-                        </select>
-                    </div>
+                    </select>
+                </div>
                 }
 
             </div>
@@ -100,9 +83,7 @@
                     Buscar
                 </button>
 
-                <button class="btn btn-outline-secondary"
-                        type="button"
-                        (click)="limpiarFiltros()">
+                <button class="btn btn-outline-secondary" type="button" (click)="limpiarFiltros()">
                     Limpiar
                 </button>
 
@@ -116,92 +97,71 @@
 
 @if (mostrarFormulario()) {
 
-    <div class="card border-0 shadow-sm mb-4">
+<div class="card border-0 shadow-sm mb-4">
 
-        <div class="card-body">
+    <div class="card-body">
 
-            <h5>
-                {{ productoId === null ? 'Nuevo producto' : 'Editar producto' }}
-            </h5>
+        <h5>
+            {{ productoId === null ? 'Nuevo producto' : 'Editar producto' }}
+        </h5>
 
-            <form #form="ngForm" (ngSubmit)="guardar()">
+        <form #form="ngForm" (ngSubmit)="guardar()">
 
-                <div class="row g-3">
+            <div class="row g-3">
 
-                    <div class="col-md-4">
-                        <label class="form-label">Codigo</label>
-                        <input class="form-control"
-                               name="codigo"
-                               [(ngModel)]="formulario.codigo"
-                               maxlength="30"
-                               required>
-                    </div>
+                <div class="col-md-4">
+                    <label class="form-label">Codigo</label>
+                    <input class="form-control" name="codigo" [(ngModel)]="formulario.codigo" maxlength="30" required>
+                </div>
 
-                    <div class="col-md-4">
-                        <label class="form-label">Nombre</label>
-                        <input class="form-control"
-                               name="nombre"
-                               [(ngModel)]="formulario.nombre"
-                               maxlength="100"
-                               required>
-                    </div>
+                <div class="col-md-4">
+                    <label class="form-label">Nombre</label>
+                    <input class="form-control" name="nombre" [(ngModel)]="formulario.nombre" maxlength="100" required>
+                </div>
 
-                    <div class="col-md-4">
-                        <label class="form-label">Categoria</label>
-                        <input class="form-control"
-                               name="categoria"
-                               [(ngModel)]="formulario.categoria"
-                               maxlength="80"
-                               required>
-                    </div>
+                <div class="col-md-4">
+                    <label class="form-label">Categoria</label>
+                    <input class="form-control" name="categoria" [(ngModel)]="formulario.categoria" maxlength="80"
+                        required>
+                </div>
 
-                    <div class="col-md-4">
-                        <label class="form-label">Precio</label>
-                        <input type="number"
-                               class="form-control"
-                               name="precio"
-                               [(ngModel)]="formulario.precio"
-                               min="0.01"
-                               step="0.01"
-                               required>
-                    </div>
+                <div class="col-md-4">
+                    <label class="form-label">Precio</label>
+                    <input type="number" class="form-control" name="precio" [(ngModel)]="formulario.precio" min="0.01"
+                        step="0.01" required>
+                </div>
 
-                    <div class="col-md-8">
-                        <label class="form-label">Descripcion</label>
-                        <textarea class="form-control"
-                                  name="descripcion"
-                                  [(ngModel)]="formulario.descripcion"
-                                  maxlength="500">
+                <div class="col-md-8">
+                    <label class="form-label">Descripcion</label>
+                    <textarea class="form-control" name="descripcion" [(ngModel)]="formulario.descripcion"
+                        maxlength="500">
                         </textarea>
-                    </div>
-
                 </div>
 
-                <div class="mt-3 d-flex gap-2">
+            </div>
 
-                    <button type="submit"
-                            class="btn btn-success"
-                            [disabled]="form.invalid || guardando()">
-                        Guardar
-                    </button>
+            <div class="mt-3 d-flex gap-2">
 
-                    <button type="button"
-                            class="btn btn-secondary"
-                            [disabled]="guardando()"
-                            (click)="mostrarFormulario.set(false)">
-                        Cancelar
-                    </button>
+                <button type="submit" class="btn btn-success" [disabled]="form.invalid || guardando()">
+                    Guardar
+                </button>
 
-                </div>
+                <button type="button" class="btn btn-secondary" [disabled]="guardando()"
+                    (click)="mostrarFormulario.set(false)">
+                    Cancelar
+                </button>
 
-            </form>
+            </div>
 
-        </div>
+        </form>
 
     </div>
 
+</div>
+
 }
 
+@if (autenticacion.tieneRol('ADMINISTRADOR')) {
 <div class="card border-0 shadow-sm">
 
     <div class="table-responsive">
@@ -217,7 +177,7 @@
                     <th>Estado</th>
 
                     @if (autenticacion.tieneRol('ADMINISTRADOR')) {
-                        <th>Acciones</th>
+                    <th>Acciones</th>
                     }
                 </tr>
             </thead>
@@ -226,62 +186,59 @@
 
                 @for (producto of productos(); track producto.id) {
 
-                    <tr>
+                <tr>
 
-                        <td>{{ producto.codigo }}</td>
+                    <td>{{ producto.codigo }}</td>
 
-                        <td>
-                            <strong>{{ producto.nombre }}</strong>
-                            <div class="small text-muted">
-                                {{ producto.descripcion }}
-                            </div>
-                        </td>
+                    <td>
+                        <strong>{{ producto.nombre }}</strong>
+                        <div class="small text-muted">
+                            {{ producto.descripcion }}
+                        </div>
+                    </td>
 
-                        <td>{{ producto.categoria }}</td>
+                    <td>{{ producto.categoria }}</td>
 
-                        <td>
-                            {{ producto.precio | currency:'COP':'symbol-narrow':'1.0-2' }}
-                        </td>
+                    <td>
+                        {{ producto.precio | currency:'COP':'symbol-narrow':'1.0-2' }}
+                    </td>
 
-                        <td>
-                            <span class="badge"
-                                  [class.bg-success]="producto.activo"
-                                  [class.bg-secondary]="!producto.activo">
+                    <td>
+                        <span class="badge" [class.bg-success]="producto.activo"
+                            [class.bg-secondary]="!producto.activo">
 
-                                {{ producto.activo ? 'Activo' : 'Inactivo' }}
+                            {{ producto.activo ? 'Activo' : 'Inactivo' }}
 
-                            </span>
-                        </td>
+                        </span>
+                    </td>
 
-                        @if (autenticacion.tieneRol('ADMINISTRADOR')) {
+                    @if (autenticacion.tieneRol('ADMINISTRADOR')) {
 
-                            <td>
+                    <td>
 
-                                <button class="btn btn-sm btn-outline-primary me-2"
-                                        (click)="editar(producto)">
-                                    Editar
-                                </button>
+                        <button class="btn btn-sm btn-outline-primary me-2" (click)="editar(producto)">
+                            Editar
+                        </button>
 
-                                <button class="btn btn-sm btn-outline-secondary"
-                                        (click)="cambiarEstado(producto)">
+                        <button class="btn btn-sm btn-outline-secondary" (click)="cambiarEstado(producto)">
 
-                                    {{ producto.activo ? 'Desactivar' : 'Activar' }}
+                            {{ producto.activo ? 'Desactivar' : 'Activar' }}
 
-                                </button>
+                        </button>
 
-                            </td>
+                    </td>
 
-                        }
+                    }
 
-                    </tr>
+                </tr>
 
                 } @empty {
 
-                    <tr>
-                        <td colspan="6" class="text-center text-muted p-4">
-                            No se encontraron productos
-                        </td>
-                    </tr>
+                <tr>
+                    <td colspan="6" class="text-center text-muted p-4">
+                        No se encontraron productos
+                    </td>
+                </tr>
 
                 }
 
@@ -292,3 +249,137 @@
     </div>
 
 </div>
+} @else {
+
+<div class="row g-4">
+
+    @for (producto of productos(); track producto.id) {
+
+    <div class="col-12 col-sm-6 col-xl-4">
+
+        <article class="card producto-card h-100">
+
+            <div class="producto-imagen">
+
+                @if (producto.nombre.toLowerCase().includes('monitor')) {
+
+                <i class="bi bi-display"></i>
+
+                } @else if (
+                producto.nombre.toLowerCase().includes('portatil')
+                || producto.nombre.toLowerCase().includes('portátil')
+                || producto.nombre.toLowerCase().includes('computador')
+                || producto.nombre.toLowerCase().includes('laptop')
+                ) {
+
+                <i class="bi bi-laptop"></i>
+
+                } @else if (
+                producto.nombre.toLowerCase().includes('teclado')
+                ) {
+
+                <i class="bi bi-keyboard"></i>
+
+                } @else if (
+                producto.nombre.toLowerCase().includes('mouse')
+                ) {
+
+                <i class="bi bi-mouse"></i>
+
+                } @else if (
+                producto.nombre.toLowerCase().includes('audifono')
+                || producto.nombre.toLowerCase().includes('audífono')
+                ) {
+
+                <i class="bi bi-headphones"></i>
+
+                } @else {
+
+                <i class="bi bi-box-seam"></i>
+
+                }
+
+            </div>
+
+            <div class="card-body d-flex flex-column">
+
+                <span class="producto-categoria">
+                    {{ producto.categoria }}
+                </span>
+
+                <h5 class="producto-nombre">
+                    {{ producto.nombre }}
+                </h5>
+
+                <small class="text-muted">
+                    Ref. {{ producto.codigo }}
+                </small>
+
+                <p class="producto-descripcion mt-2">
+                    {{ producto.descripcion || 'Producto de nuestro catalogo' }}
+                </p>
+
+                <div class="mt-auto">
+
+                    <div class="producto-precio">
+                        {{ producto.precio | currency:'COP':'symbol-narrow':'1.0-2' }}
+                    </div>
+
+                    <button type="button" class="btn btn-primary w-100 mt-3"
+                        (click)="carritoService.agregar(producto.id)">
+
+                        <i class="bi bi-cart-plus me-2"></i>
+                        Agregar al carrito
+
+                    </button>
+
+                    @if (carritoService.cantidadProducto(producto.id) > 0) {
+
+                    <div class="text-success text-center small mt-2">
+
+                        <i class="bi bi-check-circle me-1"></i>
+
+                        {{ carritoService.cantidadProducto(producto.id) }}
+                        en el carrito
+
+                    </div>
+
+                    }
+
+                </div>
+
+            </div>
+
+        </article>
+
+    </div>
+
+    } @empty {
+
+    <div class="col-12">
+
+        <div class="text-center bg-white rounded p-5">
+
+            <i class="bi bi-search fs-1 text-muted"></i>
+
+            <h5 class="mt-3">
+                No encontramos productos
+            </h5>
+
+            <p class="text-muted">
+                Intenta modificar los filtros de busqueda.
+            </p>
+
+            <button class="btn btn-outline-primary" (click)="limpiarFiltros()">
+                Ver todos los productos
+            </button>
+
+        </div>
+
+    </div>
+
+    }
+
+</div>
+
+}
